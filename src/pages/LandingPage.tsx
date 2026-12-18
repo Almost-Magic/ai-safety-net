@@ -94,7 +94,7 @@ export default function LandingPage() {
               variants={fadeInUp}
               className="text-lg md:text-xl text-primary-foreground/85 mb-8 max-w-2xl mx-auto"
             >
-              15 questions. 8 minutes. Walk away with policies, risk assessment, 
+              Up to 17 questions. Under 8 minutes. Walk away with policies, risk assessment, 
               and staff materials — <strong>built for your specific situation.</strong>
             </motion.p>
             
@@ -204,8 +204,8 @@ export default function LandingPage() {
               },
               {
                 step: '02',
-                title: 'Add your website',
-                description: 'Optional. We check your public site to tailor things further.',
+                title: 'Map your risks',
+                description: 'Tell us what data you handle, who you serve, and your compliance context.',
                 icon: Eye
               },
               {

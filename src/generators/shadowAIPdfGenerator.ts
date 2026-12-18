@@ -236,7 +236,7 @@ export function generateShadowAIPdf(
   doc.setTextColor(150, 150, 150);
   doc.setFont('helvetica', 'normal');
   doc.text(`Generated: ${formatDate()}`, margin, footerY);
-  doc.text('AI Safety Net - almostmagic.github.io/ai-safety-net', pageWidth - margin, footerY, { align: 'right' });
+  doc.text('AI Safety Net - almost-magic.github.io/ai-safety-net', pageWidth - margin, footerY, { align: 'right' });
   
   // Save
   doc.save('shadow-ai-risk-assessment.pdf');
