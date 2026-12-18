@@ -22,14 +22,14 @@ function getStaffTerm(size: BusinessSize): string {
 export function calculateRiskProfile(answers: UserAnswers): RiskProfile {
   const industry = getIndustryProfile(answers.industry);
   
-  // Base scores
+  // Calibrated base scores so small low-risk firms start low and high-risk regulated firms scale appropriately
   const scores = {
-    dataPrivacy: 50,
-    compliance: 50,
-    operational: 50,
-    reputational: 50,
-    security: 50,
-    clientExposure: 30,
+    dataPrivacy: 28,
+    compliance: 28,
+    operational: 30,
+    reputational: 28,
+    security: 28,
+    clientExposure: 15,
   };
   
   // Apply industry multipliers
@@ -123,8 +123,8 @@ export function calculateRiskProfile(answers: UserAnswers): RiskProfile {
   
   // Determine risk level
   let riskLevel: RiskLevel = 'low';
-  if (overallScore >= 75) riskLevel = 'critical';
-  else if (overallScore >= 60) riskLevel = 'high';
+  if (overallScore >= 80) riskLevel = 'critical';
+  else if (overallScore >= 62) riskLevel = 'high';
   else if (overallScore >= 40) riskLevel = 'medium';
   
   // Identify top risks

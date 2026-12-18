@@ -113,9 +113,9 @@ As a sole trader, escalation means:
 ### 5.1 What Is Notifiable?
 
 A breach is notifiable under Australian law if:
-- There is unauthorized access to, or disclosure of, personal information
+- There is unauthorised access to, or disclosure of, personal information
 - A reasonable person would conclude that serious harm to affected individuals is likely
-- The organization has not been able to prevent serious harm through remedial action
+- The organisation has not been able to prevent serious harm through remedial action
 
 ### 5.2 Assessment Criteria
 
@@ -293,7 +293,7 @@ _______________________________________________
 **Type of Incident:**
 ☐ Data entered into AI (should not have been)
 ☐ AI-generated content with errors distributed
-☐ Unauthorized AI tool use discovered
+☐ Unauthorised AI tool use discovered
 ☐ Client complaint about AI use
 ☐ Security/access issue
 ☐ Compliance concern
@@ -562,7 +562,7 @@ export function generateI04_CommunicationTemplates(ctx: PersonalisationContext):
 
 ## Purpose
 
-Ready-to-use communication templates for AI incidents. Customize as needed for specific situations.
+Ready-to-use communication templates for AI incidents. Customise as needed for specific situations.
 
 ---
 
@@ -686,7 +686,7 @@ ${getGovernanceRole(businessProfile.size)}
 
 **Note:** This template is for guidance only. Actual notification should be made via the OAIC Notifiable Data Breaches portal or with legal advice.
 
-**Organization Details:**
+**Organisation Details:**
 - Name: ${businessProfile.name}
 - ABN: [ABN]
 - Contact: [Name, Phone, Email]
@@ -756,7 +756,7 @@ Before sending any incident communication:
 
 ---
 
-*Customize these templates for your specific situation. For serious incidents, consider legal review before external communications.*
+*Customise these templates for your specific situation. For serious incidents, consider legal review before external communications.*
 `;
 }
 
@@ -1089,7 +1089,7 @@ The quality of AI output depends significantly on the quality of your input (pro
 > - Key points to cover: [list]
 > - Tone: Professional but accessible
 > - Length: [word count]
-> Note: This will be reviewed and customized before use.
+> Note: This will be reviewed and customised before use.
 
 **Process documentation:**
 > Help me document our process for [task]. Include:
@@ -1425,7 +1425,7 @@ ${businessProfile.size === 'solo' ? `
 1. Start with free tiers to understand value
 2. Consider one paid subscription (Claude Pro or ChatGPT Plus) if useful
 3. If using Microsoft 365, evaluate Copilot features
-4. Prioritize tools with good data handling policies
+4. Prioritise tools with good data handling policies
 
 **Budget guide:** $0-$40/month
 ` : businessProfile.size === 'micro' ? `
@@ -1737,7 +1737,7 @@ Before using any AI-generated content:
 export function generatePL01_12MonthRoadmap(ctx: PersonalisationContext): string {
   const { businessProfile, implementationContext, regulatoryContext, aiContext, riskProfile, industry, clientContext } = ctx;
   
-  // Customize timeline based on capacity
+  // Customise timeline based on capacity
   let phaseStructure: { phase: string; months: string; focus: string[]; deliverables: string[] }[];
   
   if (implementationContext.capacity === 'focused_2weeks') {
@@ -1882,7 +1882,7 @@ ${p.deliverables.map(d => `- ☐ ${d}`).join('\n')}
 ${businessProfile.size === 'solo' ? `
 **Week 1:**
 - ☐ Review AI Usage Policy (P01)
-- ☐ Customize policy for your practice
+- ☐ Customise policy for your practice
 - ☐ Set up incident tracking (simple spreadsheet/document)
 
 **Week 2:**
@@ -1892,7 +1892,7 @@ ${businessProfile.size === 'solo' ? `
 ` : `
 **Tasks:**
 - ☐ ${businessProfile.size === 'micro' ? 'Team meeting' : 'Leadership briefing'} on AI governance need
-- ☐ Review and customize AI Usage Policy (P01)
+- ☐ Review and customise AI Usage Policy (P01)
 - ☐ Identify ${getGovernanceRole(businessProfile.size)} formally
 - ☐ Document current AI tools in use
 - ☐ Prepare Staff One-Pager (S01) for distribution
@@ -2026,7 +2026,7 @@ ${businessProfile.size === 'solo' ? `
 |------|------------|
 | Competing priorities | Executive sponsorship, clear timeline |
 | Staff resistance | Communication, training, showing value |
-| Resource constraints | Phased approach, prioritize essentials |
+| Resource constraints | Phased approach, prioritise essentials |
 | AI landscape changes | Build flexibility, regular reviews |
 
 ---
@@ -2299,7 +2299,7 @@ Signature: _______________ Date: _______________
 
 ---
 
-*Use this checklist to track progress. Not everything needs to be done at once — prioritize based on your roadmap.*
+*Use this checklist to track progress. Not everything needs to be done at once — prioritise based on your roadmap.*
 `;
 }
 

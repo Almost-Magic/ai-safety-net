@@ -70,6 +70,29 @@ function getApprovalProcess(size: BusinessSize): string {
   return 'submit for approval through the governance committee';
 }
 
+function withIndefiniteArticle(phrase: string): string {
+  const trimmed = phrase.trim();
+  const article = /^[aeiou]/i.test(trimmed) ? 'an' : 'a';
+  return `${article} ${trimmed}`;
+}
+
+function formatProhibitedItem(item: string, includeNever: boolean = true): string {
+  const cleaned = item.replace(/^NEVER\s+/i, '').trim();
+  if (!cleaned) return '';
+  if (includeNever) {
+    return `Never ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}`;
+  }
+  return `${cleaned.charAt(0).toUpperCase()}${cleaned.slice(1)}`;
+}
+
+function getNextReviewDateLabel(regulatoryLevel: string): string {
+  const months = regulatoryLevel === 'strict' ? 3 : regulatoryLevel === 'professional' ? 4 : regulatoryLevel === 'standard' ? 6 : 12;
+  const next = new Date();
+  next.setMonth(next.getMonth() + months);
+  const formatted = next.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `${formatted} (reviewed every ${months} months)`;
+}
+
 function getReviewCadence(regulatoryLevel: string): string {
   if (regulatoryLevel === 'heavy') return 'quarterly';
   if (regulatoryLevel === 'professional') return 'every 4 months';
@@ -99,7 +122,7 @@ function generateP01_AIUsagePolicy(ctx: PersonalisationContext): string {
   if (aiContext.usageLevel === 'official') {
     policyIntro = `${businessProfile.name} has officially adopted AI tools as part of our operations. This policy formalizes our existing practices and establishes clear guidelines for continued responsible use.`;
   } else if (aiContext.usageLevel === 'informal') {
-    policyIntro = `We recognize that ${businessProfile.staffTerm} at ${businessProfile.name} are already using AI tools informally. This policy brings that usage into a formal framework, establishing clear boundaries to protect our business, ${businessProfile.staffTerm}, and clients while enabling productive AI use.`;
+    policyIntro = `We recognise that ${businessProfile.staffTerm} at ${businessProfile.name} are already using AI tools informally. This policy brings that usage into a formal framework, establishing clear boundaries to protect our business, ${businessProfile.staffTerm}, and clients while enabling productive AI use.`;
   } else if (aiContext.usageLevel === 'both') {
     policyIntro = `${businessProfile.name} has a mix of officially adopted AI tools and informal AI usage by ${businessProfile.staffTerm}. This policy establishes a unified framework for all AI use, bringing clarity and appropriate controls to our practices.`;
   } else if (aiContext.usageLevel === 'planning') {
@@ -159,7 +182,7 @@ As we process data on behalf of other businesses:
 
 **Effective Date:** ${formatDate()}
 **Version:** 1.0
-**Review Date:** [${getReviewCadence(regulatoryContext.level)}]
+**Review Date:** ${getNextReviewDateLabel(regulatoryContext.level)}
 
 ---
 
@@ -229,7 +252,7 @@ ${industry.permittedUses.map(u => `- ${u}`).join('\n')}
 ### 5.2 Prohibited Uses
 
 AI tools must **NOT** be used for:
-${industry.redFlags.map(r => `- ${r.replace('NEVER ', '')}`).join('\n')}
+${industry.redFlags.map(r => `- ${formatProhibitedItem(r, true)}`).join('\n')}
 - Generating fake reviews, testimonials, or endorsements
 - Making final decisions about individuals without human review
 - Any use that violates applicable laws or professional standards
@@ -343,7 +366,7 @@ If you experience or become aware of an AI-related incident:
 - AI-generated content published without review that contains errors
 - Client complaint about AI use
 - AI tool producing harmful, biased, or inappropriate content
-- Discovery of unauthorized AI tool usage
+- Discovery of unauthorised AI tool usage
 - Security breach involving AI systems
 
 ### 10.2 Reporting Process
@@ -446,7 +469,7 @@ function generateP02_DataHandlingPolicy(ctx: PersonalisationContext): string {
 
 **Effective Date:** ${formatDate()}
 **Version:** 1.0
-**Review Date:** [${getReviewCadence(regulatoryContext.level)}]
+**Review Date:** ${getNextReviewDateLabel(regulatoryContext.level)}
 
 ---
 
@@ -964,7 +987,7 @@ ${industry.code === 'healthcare' ? `
 - **Competence:** We verify all AI-assisted work
 - **Professional Skepticism:** We question AI outputs
 ` : `
-As a ${industry.displayName} business, we apply these principles to our specific context:
+As ${withIndefiniteArticle(industry.displayName)} business, we apply these principles to our specific context:
 - We use AI to improve service, not to cut corners
 - We maintain quality standards regardless of AI involvement
 - We're transparent about AI's role in our offerings
@@ -981,7 +1004,7 @@ As a ${industry.displayName} business, we apply these principles to our specific
 - Profile individuals in ways that could harm them
 - Exploit vulnerable individuals
 - Circumvent legal or professional obligations
-${industry.redFlags.slice(0, 3).map(r => `- ${r.replace('NEVER ', '')}`).join('\n')}
+${industry.redFlags.slice(0, 3).map(r => `- ${formatProhibitedItem(r, true)}`).join('\n')}
 
 ### 4.2 Ethical Dilemmas
 
@@ -1153,7 +1176,7 @@ ${dataContext.dataTypes.includes('legal_privileged') ? '- ✗ Share legal privil
 - ✗ Let AI make final decisions about people
 - ✗ Use AI advice without independent verification
 - ✗ Present AI-generated professional advice as your own expert opinion
-${industry.redFlags.map(r => `- ✗ ${r.replace('NEVER ', '')}`).join('\n')}
+${industry.redFlags.map(r => `- ✗ ${formatProhibitedItem(r, true)}`).join('\n')}
 
 ---
 
@@ -1229,7 +1252,7 @@ If you want to use a tool not on the approved list:
 
 - Accidentally entered sensitive data
 - AI generated harmful or incorrect content that was shared
-- Discovered unauthorized AI use
+- Discovered unauthorised AI use
 - Client complained about AI involvement
 - Security concern with an AI tool
 
@@ -1297,7 +1320,7 @@ function generateR01_RiskReport(ctx: PersonalisationContext): string {
   const riskLevelDescription = {
     low: 'Your AI risk exposure is relatively contained. Focus on maintaining good practices and preventing escalation.',
     medium: 'You have moderate AI risks that warrant structured governance. The documents in this pack will help you manage them effectively.',
-    high: 'Your AI risk profile requires serious attention. Prioritize implementing governance controls and consider professional advice for complex areas.',
+    high: 'Your AI risk profile requires serious attention. Prioritise implementing governance controls and consider professional advice for complex areas.',
     critical: 'You face significant AI-related risks that demand immediate action. Consider engaging compliance or legal professionals alongside implementing this pack.',
   };
   
@@ -1314,7 +1337,7 @@ function generateR01_RiskReport(ctx: PersonalisationContext): string {
 
 ### Overall Risk Assessment
 
-**Risk Level:** ${riskLevelEmoji[riskProfile.riskLevel]} **${riskProfile.riskLevel.toUpperCase()}**
+**Risk Level:** **${riskProfile.riskLevel.toUpperCase()}**
 **Risk Score:** ${riskProfile.overallScore}/100
 
 ${riskLevelDescription[riskProfile.riskLevel]}
@@ -1454,7 +1477,7 @@ ${maturityContext.incidentHistory === 'significant_incident' ? `
 
 ## PRIORITY ACTIONS
 
-Based on your risk profile, prioritize these actions:
+Based on your risk profile, prioritise these actions:
 
 ### Immediate (This Week)
 
@@ -1487,7 +1510,7 @@ Based on your risk profile, prioritize these actions:
 
 ## DOCUMENT RECOMMENDATIONS
 
-Based on your risk profile, prioritize these documents from your governance pack:
+Based on your risk profile, prioritise these documents from your governance pack:
 
 ### Essential (Start Here)
 1. **P01 - AI Usage Policy** — Your foundation document
@@ -1509,7 +1532,7 @@ Based on your risk profile, prioritize these documents from your governance pack
 ## NEXT STEPS
 
 1. ☐ Review this report with key stakeholders
-2. ☐ Prioritize actions based on your capacity
+2. ☐ Prioritise actions based on your capacity
 3. ☐ Implement AI Usage Policy (P01)
 4. ☐ Share Staff One-Pager (S01) with ${businessProfile.staffTerm}
 5. ☐ Use 12-Month Roadmap (PL01) to plan implementation
@@ -1574,7 +1597,7 @@ function generateR02_RiskRegister(ctx: PersonalisationContext): string {
     {
       id: 'R005',
       category: 'Security',
-      risk: 'Unauthorized AI tools introduce security vulnerabilities',
+      risk: 'Unauthorised AI tools introduce security vulnerabilities',
       likelihood: aiContext.isInformalUsage ? 'High' : 'Medium',
       impact: 'Medium',
       controls: 'Tool approval process, shadow AI monitoring',
@@ -1602,7 +1625,7 @@ function generateR02_RiskRegister(ctx: PersonalisationContext): string {
 **${businessProfile.name}**
 
 **Last Updated:** ${formatDate()}
-**Next Review:** [${getReviewCadence(ctx.regulatoryContext.level)}]
+**Next Review:** ${getNextReviewDateLabel(ctx.regulatoryContext.level)}
 
 ---
 
@@ -1657,10 +1680,10 @@ ${risks.map(r => `
 
 | Rating | Count |
 |--------|-------|
-| HIGH Critical | ${risks.filter(r => r.likelihood === 'High' && r.impact === 'High').length} |
-| ELEVATED High | ${risks.filter(r => (r.likelihood === 'High' || r.impact === 'High') && !(r.likelihood === 'High' && r.impact === 'High')).length} |
-| MEDIUM Medium | ${risks.filter(r => (r.likelihood === 'Medium' || r.impact === 'Medium') && r.likelihood !== 'High' && r.impact !== 'High').length} |
-| LOW Low | ${risks.filter(r => r.likelihood === 'Low' && r.impact !== 'High').length} |
+| Critical | ${risks.filter(r => r.likelihood === 'High' && r.impact === 'High').length} |
+| High | ${risks.filter(r => (r.likelihood === 'High' || r.impact === 'High') && !(r.likelihood === 'High' && r.impact === 'High')).length} |
+| Medium | ${risks.filter(r => (r.likelihood === 'Medium' || r.impact === 'Medium') && r.likelihood !== 'High' && r.impact !== 'High').length} |
+| Low | ${risks.filter(r => r.likelihood === 'Low' && r.impact !== 'High').length} |
 
 ---
 
@@ -1771,9 +1794,9 @@ Use this checklist to assess compliance with AI governance requirements. Complet
 
 | Requirement | Status | Evidence | Action Needed |
 |-------------|--------|----------|---------------|
-| Awareness of potential unauthorized use | ☐ Yes ☐ No | | |
-| Process to identify unauthorized tools | ☐ Yes ☐ No | | |
-| Safe harbor for reporting unauthorized use | ☐ Yes ☐ No | | |
+| Awareness of potential unauthorised use | ☐ Yes ☐ No | | |
+| Process to identify unauthorised tools | ☐ Yes ☐ No | | |
+| Safe harbour for reporting unauthorised use | ☐ Yes ☐ No | | |
 
 ---
 
@@ -2061,7 +2084,7 @@ ${industry.permittedUses.slice(0, 5).map(u => `• ${u}`).join('\n')}
 
 ### ✗ NEVER USE AI FOR:
 
-${industry.redFlags.slice(0, 4).map(r => `• ${r.replace('NEVER ', '')}`).join('\n')}
+${industry.redFlags.slice(0, 4).map(r => `• ${formatProhibitedItem(r, false)}`).join('\n')}
 • Creating fake reviews or testimonials
 • Final decisions about people without human review
 
@@ -2218,7 +2241,7 @@ AI (Artificial Intelligence) tools are software that can:
 
 ### Our Industry Context
 
-As a ${industry.displayName} business, we face specific considerations:
+As ${withIndefiniteArticle(industry.displayName)} business, we face specific considerations:
 
 ${industry.specificRisks.slice(0, 4).map(r => `- ${r}`).join('\n')}
 
@@ -2299,7 +2322,7 @@ ${industry.redFlags.map(r => `- ${r}`).join('\n')}
 
 - Accidentally entering sensitive data into AI
 - AI-generated content with errors being shared externally
-- Discovering unauthorized AI tool usage
+- Discovering unauthorised AI tool usage
 - Client complaint about AI use
 - Security concern with an AI tool
 
@@ -2553,7 +2576,7 @@ As a manager, you are expected to:
 
 ### 3. Monitor Compliance
 - Be aware of how your team uses AI
-- Watch for potential shadow AI (unauthorized tools)
+- Watch for potential shadow AI (unauthorised tools)
 - Address concerns promptly
 
 ### 4. Handle Incidents
@@ -2639,7 +2662,7 @@ When an incident is reported to you:
 ### Creating a Safe Environment
 - Treat incidents as learning opportunities
 - Never punish honest reporting
-- Recognize and praise good practices
+- Recognise and praise good practices
 - Make it easy to ask questions
 
 ### Ongoing Education
@@ -3513,7 +3536,7 @@ This governance pack contains **32 documents** tailored to your business:
 - Risk profile: **${riskProfile.riskLevel}** (${riskProfile.overallScore}/100)
 
 ### 01_Policies (5 documents)
-Core AI policies for your organization.
+Core AI policies for your organisation.
 - P01 - AI Usage Policy
 - P02 - Data Handling Policy
 - P03 - Tool Approval Policy
@@ -3578,7 +3601,7 @@ Implementation planning and tracking tools.
 
 ## Industry-Specific Guidance
 
-As a **${industry.displayName}** business, pay special attention to:
+As ${/^[aeiou]/i.test(industry.displayName) ? 'an' : 'a'} **${industry.displayName}** business, pay special attention to:
 
 ${industry.redFlags.slice(0, 3).map(r => `- ${r}`).join('\n')}
 
@@ -3593,7 +3616,7 @@ For complex situations, consider professional review.
 ---
 
 *AI Safety Net - Free. Private. Open Source.*
-*https://almostmagic.github.io/ai-safety-net*
+*https://almost-magic.github.io/ai-safety-net/*
 `;
 }
 

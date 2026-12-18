@@ -110,11 +110,11 @@ export const shadowAIQuestions: ShadowAIQuestion[] = [
     order: 8,
     type: 'radio',
     required: true,
-    label: 'Would you like to receive your results by email?',
-    helpText: 'Optional - you can download immediately without email',
+    label: 'How would you like to use your results?',
+    helpText: 'Everything runs locally in your browser — no email is collected or sent.',
     options: [
-      { value: 'yes', label: 'Yes, email me my results and governance pack' },
-      { value: 'no', label: "No, I'll download now (no email required)" },
+      { value: 'yes', label: 'Download my PDF report and open the full 32-document Governance Pack' },
+      { value: 'no', label: 'Download my PDF report only (instant local download)' },
     ],
   },
 ];

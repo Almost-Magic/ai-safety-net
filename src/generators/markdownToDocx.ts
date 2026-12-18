@@ -39,12 +39,6 @@ interface DocxOptions {
   accentColor?: string;
 }
 
-type TextRunWithOptions = TextRun & {
-  options?: {
-    text?: string;
-  };
-};
-
 // ============================================================================
 // MARKDOWN PARSER
 // ============================================================================
@@ -188,58 +182,68 @@ function parseMarkdownBlocks(markdown: string): ParsedBlock[] {
 /**
  * Parse inline markdown formatting (bold, italic, code) into TextRun objects
  */
-function parseInlineFormatting(text: string, baseSize: number = 22): TextRun[] {
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/g, '&')
+    .replace(/&apos;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+interface InlineStyleOverrides {
+  bold?: boolean;
+  italics?: boolean;
+  color?: string;
+}
+
+function parseInlineFormatting(
+  text: string,
+  baseSize: number = 22,
+  overrides: InlineStyleOverrides = {}
+): TextRun[] {
   const runs: TextRun[] = [];
 
-  // Strip markdown link syntax: [text](url) → text (url)
+  text = decodeHtmlEntities(text);
+
+  // Strip markdown link syntax: [text](url) -> text (url)
   text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)');
 
   // Pattern: **bold**, *italic*, `code`, ***bold italic***
-  const regex = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`)/g;
+  const regex = /(\*{3}(.+?)\*{3}|\*{2}(.+?)\*{2}|\*(.+?)\*|`(.+?)`)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
+  const baseRun = (content: string, extra: Partial<InlineStyleOverrides> = {}) =>
+    new TextRun({
+      text: content,
+      size: baseSize,
+      font: 'Calibri',
+      bold: extra.bold ?? overrides.bold,
+      italics: extra.italics ?? overrides.italics,
+      color: extra.color ?? overrides.color,
+    });
+
   while ((match = regex.exec(text)) !== null) {
-    // Add text before this match
     if (match.index > lastIndex) {
-      runs.push(new TextRun({
-        text: text.slice(lastIndex, match.index),
-        size: baseSize,
-        font: 'Calibri',
-      }));
+      runs.push(baseRun(text.slice(lastIndex, match.index)));
     }
 
     if (match[2]) {
-      // ***bold italic***
-      runs.push(new TextRun({
-        text: match[2],
-        bold: true,
-        italics: true,
-        size: baseSize,
-        font: 'Calibri',
-      }));
+      runs.push(baseRun(match[2], { bold: true, italics: true }));
     } else if (match[3]) {
-      // **bold**
-      runs.push(new TextRun({
-        text: match[3],
-        bold: true,
-        size: baseSize,
-        font: 'Calibri',
-      }));
+      runs.push(baseRun(match[3], { bold: true }));
     } else if (match[4]) {
-      // *italic*
-      runs.push(new TextRun({
-        text: match[4],
-        italics: true,
-        size: baseSize,
-        font: 'Calibri',
-      }));
+      runs.push(baseRun(match[4], { italics: true }));
     } else if (match[5]) {
-      // `code`
       runs.push(new TextRun({
         text: match[5],
         font: 'Consolas',
         size: baseSize - 2,
+        bold: overrides.bold,
+        italics: overrides.italics,
+        color: overrides.color,
         shading: { type: ShadingType.CLEAR, fill: 'F0F0F0' },
       }));
     }
@@ -247,22 +251,12 @@ function parseInlineFormatting(text: string, baseSize: number = 22): TextRun[] {
     lastIndex = match.index + match[0].length;
   }
 
-  // Add remaining text
   if (lastIndex < text.length) {
-    runs.push(new TextRun({
-      text: text.slice(lastIndex),
-      size: baseSize,
-      font: 'Calibri',
-    }));
+    runs.push(baseRun(text.slice(lastIndex)));
   }
 
-  // If no formatting found, return single run
   if (runs.length === 0) {
-    runs.push(new TextRun({
-      text,
-      size: baseSize,
-      font: 'Calibri',
-    }));
+    runs.push(baseRun(text));
   }
 
   return runs;
@@ -311,19 +305,7 @@ function buildTable(rows: string[][], accentColor: string): Table {
                 : undefined,
             margins: { top: 60, bottom: 60, left: 100, right: 100 },
             children: [new Paragraph({
-              children: parseInlineFormatting(row[ci] || '', 20).map(run => {
-                // Make header row bold and white
-                if (rowIndex === 0) {
-                  return new TextRun({
-                    text: (run as TextRunWithOptions).options?.text || '',
-                    bold: true,
-                    size: 20,
-                    font: 'Calibri',
-                    color: 'FFFFFF',
-                  });
-                }
-                return run;
-              }),
+              children: parseInlineFormatting(row[ci] || '', 20, rowIndex === 0 ? { bold: true, color: 'FFFFFF' } : {}),
             })],
           })
         ),
@@ -497,15 +479,7 @@ export async function markdownToDocxBlob(
           border: {
             left: { style: BorderStyle.SINGLE, size: 3, color: accentColor, space: 8 },
           },
-          children: parseInlineFormatting(block.content).map(run => {
-            return new TextRun({
-              text: (run as TextRunWithOptions).options?.text || '',
-              italics: true,
-              size: 22,
-              font: 'Calibri',
-              color: '555555',
-            });
-          }),
+          children: parseInlineFormatting(block.content, 22, { italics: true, color: '555555' }),
         }));
         break;
 
